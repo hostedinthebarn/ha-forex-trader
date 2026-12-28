@@ -1,5 +1,6 @@
 import os, sys
 from dotenv import load_dotenv
+import token_source
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
@@ -7,7 +8,14 @@ load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'backtester'))
 
 # ── OANDA ────────────────────────────────────────────────────────────────────
-OANDA_TOKEN    = os.environ['OANDA_API_TOKEN']
+# The token comes from the shared file on /share, falling back to the add-on's
+# `oanda_token` option (token_source.py, ADR-0006). OANDA_TOKEN_SOURCE is which.
+OANDA_TOKEN, OANDA_TOKEN_SOURCE = token_source.load_token()
+if not OANDA_TOKEN:
+    raise RuntimeError(
+        f'No OANDA token: {token_source.token_file_path()} is missing or empty '
+        'and the oanda_token option is not set')
+print(f'[config] OANDA token source: {OANDA_TOKEN_SOURCE}', flush=True)
 OANDA_ACCOUNT  = os.environ['OANDA_ACCOUNT_ID']
 OANDA_BASE_URL = ('https://api-fxtrade.oanda.com'
                   if os.environ.get('OANDA_ENV', 'practice') == 'live'

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 os.environ.update({
     "OANDA_API_TOKEN": "test-token",
+    "OANDA_TOKEN_FILE": os.path.join(tempfile.mkdtemp(prefix="forex-token-"), "absent"),
     "OANDA_ACCOUNT_ID": "000-000-0000000-000",
     "OANDA_ENV": "practice",
     "PAIRS_DRY_RUN": "false",

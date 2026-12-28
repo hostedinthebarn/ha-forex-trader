@@ -25,7 +25,8 @@ The repo is already added (for the MR bot), so the new add-on just appears.
 
 | Option | Value |
 |---|---|
-| `oanda_token`, `oanda_account_id` | **same as the MR bot** (your OANDA account ID) |
+| `oanda_token`, `oanda_account_id` | **same as the MR bot** (your OANDA account ID). The token is read from the shared file first; `oanda_token` is the fallback |
+| `oanda_token_file` | `/share/forex/oanda_token` (shared with the MR bot; see `docs/token-rotation.md`) |
 | `oanda_env` | `practice` |
 | `gmail_from`, `gmail_app_password`, `notify_email` | same as MR bot |
 | `mqtt_host/port/user/password` | same as MR bot |
