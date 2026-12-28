@@ -3,7 +3,7 @@ Flask status dashboard — served via HA Ingress on port 5000.
 Shows live instrument state, account summary, and trade history.
 """
 
-import sys, os, json, time
+import sys, os, json, time, logging
 from datetime import datetime, timezone
 from flask import Flask, jsonify, render_template_string
 
@@ -15,6 +15,7 @@ import state as _state
 import oanda_client
 
 app = Flask(__name__)
+log = logging.getLogger(__name__)
 
 # ── HTML template ─────────────────────────────────────────────────────────────
 
@@ -246,8 +247,11 @@ def api_status():
 def api_account():
     try:
         return jsonify(oanda_client.get_account_summary())
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    except Exception:
+        # Detail goes to the add-on log only; the client gets a fixed message
+        # (py/stack-trace-exposure).
+        log.exception('account summary request failed')
+        return jsonify({'error': 'Account summary unavailable'}), 500
 
 
 @app.route('/api/trades')
