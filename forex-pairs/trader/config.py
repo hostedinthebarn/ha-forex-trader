@@ -2,14 +2,23 @@
 from environment variables (set by run.sh from HA add-on options); a local .env
 is loaded as a fallback for dev/dry-run."""
 import os
+import sys
 from dotenv import load_dotenv
+import token_source
 
 # Dev fallback only — in the add-on container creds arrive as real env vars and
 # this file is absent (load_dotenv is then a no-op).
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '..', '..', '.env'))
 
 # ── OANDA (SAME practice account as the MR bot — see the ADR) ──────────────────
-OANDA_TOKEN    = os.environ['OANDA_API_TOKEN']
+# The token comes from the shared file on /share, falling back to the add-on's
+# `oanda_token` option (token_source.py, ADR-0006). OANDA_TOKEN_SOURCE is which.
+OANDA_TOKEN, OANDA_TOKEN_SOURCE = token_source.load_token()
+if not OANDA_TOKEN:
+    raise RuntimeError(
+        f'No OANDA token: {token_source.token_file_path()} is missing or empty '
+        'and the oanda_token option is not set')
+print(f'[config] OANDA token source: {OANDA_TOKEN_SOURCE}', file=sys.stderr, flush=True)
 OANDA_ACCOUNT  = os.environ['OANDA_ACCOUNT_ID']
 OANDA_BASE_URL = ('https://api-fxtrade.oanda.com'
                   if os.environ.get('OANDA_ENV', 'practice') == 'live'

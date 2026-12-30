@@ -1,9 +1,9 @@
 name: "Forex Pairs (EUR/GBP)"
-version: "0.3.1"
+version: "0.4.0"
 slug: "forex_pairs"
 description: "Entertainment purposes only, not financial advice. EUR/GBP daily z-score mean-reversion — diversifier alongside the MR Forex Trader"
 url: "https://github.com/bulldoguk/ha-forex-trader"
-image: "ghcr.io/bulldoguk/{arch}-addon-forex_pairs"
+image: "ghcr.io/hostedinthebarn/{arch}-addon-forex_pairs"
 arch:
   - aarch64
   - amd64
@@ -11,6 +11,7 @@ init: false
 
 options:
   oanda_token: ""
+  oanda_token_file: "/share/forex/oanda_token"
   oanda_account_id: ""
   oanda_env: "practice"
   gmail_from: ""
@@ -27,6 +28,7 @@ options:
 
 schema:
   oanda_token: str
+  oanda_token_file: str
   oanda_account_id: str
   oanda_env: "list(practice|live)"
   gmail_from: str

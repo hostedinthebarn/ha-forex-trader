@@ -7,6 +7,7 @@ import time
 import requests
 import pandas as pd
 import config
+import token_source
 
 _BASE    = config.OANDA_BASE_URL
 _HEADERS = {'Authorization': f'Bearer {config.OANDA_TOKEN}',
@@ -25,6 +26,24 @@ _RETRY_DELAYS = [5, 15, 30]
 # of being masked; see decisions/0005-shared-token-401-retry.md.
 _RETRY_AUTH_STATUSES = {401}
 _RETRY_AUTH_DELAYS   = [1, 3]
+
+
+def _reload_token() -> bool:
+    """Re-read the shared token file; True if it holds a different token than we sent.
+
+    Called on a 401. A rotated file is picked up without restarting the add-on,
+    and the request is retried at once with the new token. An unchanged file
+    returns False, so a genuinely bad token still follows the short 401 schedule
+    above and then raises (ADR-0006). Logs the source, never the token.
+    """
+    token = token_source.read_token_file()
+    if not token or f'Bearer {token}' == _HEADERS['Authorization']:
+        return False
+    _HEADERS['Authorization'] = f'Bearer {token}'
+    config.OANDA_TOKEN, config.OANDA_TOKEN_SOURCE = token, token_source.SOURCE_FILE
+    print(f'[oanda] 401: picked up a changed token from {token_source.token_file_path()}',
+          flush=True)
+    return True
 
 
 def _request(method: str, path: str, **kwargs) -> dict:
@@ -53,6 +72,8 @@ def _request(method: str, path: str, **kwargs) -> dict:
             if r.status_code in _RETRY_STATUSES:
                 kind, delays = 'server', _RETRY_DELAYS
             elif r.status_code in _RETRY_AUTH_STATUSES:
+                if _reload_token():
+                    continue                # rotated token: retry now, no wait
                 kind, delays = 'auth', _RETRY_AUTH_DELAYS
             else:
                 break                       # success, or a non-retryable error
