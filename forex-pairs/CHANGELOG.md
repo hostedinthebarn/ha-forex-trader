@@ -6,6 +6,7 @@
 - **The OANDA token can live in one shared file, `/share/forex/oanda_token`** (path set by the new `oanda_token_file` option), read by both this add-on and Forex Trader. The file wins; the `oanda_token` option is the fallback when the file is missing or empty. The startup log says which was used, never the token.
 - **A 401 re-reads the file.** If the token there differs from the one just sent, the request is retried at once with it, so a rotation needs no restart. An unchanged token keeps the short 1 s / 3 s schedule from ADR-0005 and then fails as before.
 - Before this, each add-on and `projects/forex/.env` held its own copy, and a rotation applied to only one 401'd the others (2026-07-17). `.env` (local development) is still a separate copy. See `docs/token-rotation.md`.
+- The images are now published under `ghcr.io/hostedinthebarn/` (was `ghcr.io/bulldoguk/`), because the repo moved to that organisation on 2026-12-28 and can no longer publish to the old address.
 
 ## 0.3.1 (2026-11-04)
 

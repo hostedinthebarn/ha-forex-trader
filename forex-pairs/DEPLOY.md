@@ -8,7 +8,7 @@ Second add-on in this repo, alongside `forex-trader`. Architecture rationale:
 The repo is PR-only. Bump `version` in `forex-pairs/config.yaml` on a branch, open a
 PR (the Builder workflow builds both arches without pushing), then merge it. On
 `main` the Builder workflow pushes
-`ghcr.io/bulldoguk/{arch}-addon-forex_pairs:<version>` and `latest`. An add-on
+`ghcr.io/hostedinthebarn/{arch}-addon-forex_pairs:<version>` and `latest`. An add-on
 whose version tag already exists in GHCR is built but not pushed, so a merge that
 doesn't bump the version leaves the published image alone. Confirm the run is
 green before continuing.

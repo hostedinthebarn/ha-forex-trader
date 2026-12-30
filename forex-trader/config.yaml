@@ -3,7 +3,7 @@ version: "1.12.0"
 slug: "forex_trader"
 description: "Entertainment purposes only, not financial advice. Automated pivot mean-reversion trading — GBP/USD, EUR/USD, GBP/JPY, USD/CAD"
 url: "https://github.com/bulldoguk/ha-forex-trader"
-image: "ghcr.io/bulldoguk/{arch}-addon-forex_trader"
+image: "ghcr.io/hostedinthebarn/{arch}-addon-forex_trader"
 arch:
   - aarch64
   - amd64

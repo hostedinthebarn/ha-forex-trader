@@ -3,7 +3,7 @@ version: "0.4.0"
 slug: "forex_pairs"
 description: "Entertainment purposes only, not financial advice. EUR/GBP daily z-score mean-reversion — diversifier alongside the MR Forex Trader"
 url: "https://github.com/bulldoguk/ha-forex-trader"
-image: "ghcr.io/bulldoguk/{arch}-addon-forex_pairs"
+image: "ghcr.io/hostedinthebarn/{arch}-addon-forex_pairs"
 arch:
   - aarch64
   - amd64
