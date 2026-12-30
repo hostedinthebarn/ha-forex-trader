@@ -2,6 +2,7 @@
 from environment variables (set by run.sh from HA add-on options); a local .env
 is loaded as a fallback for dev/dry-run."""
 import os
+import sys
 from dotenv import load_dotenv
 import token_source
 
@@ -17,7 +18,7 @@ if not OANDA_TOKEN:
     raise RuntimeError(
         f'No OANDA token: {token_source.token_file_path()} is missing or empty '
         'and the oanda_token option is not set')
-print(f'[config] OANDA token source: {OANDA_TOKEN_SOURCE}', flush=True)
+print(f'[config] OANDA token source: {OANDA_TOKEN_SOURCE}', file=sys.stderr, flush=True)
 OANDA_ACCOUNT  = os.environ['OANDA_ACCOUNT_ID']
 OANDA_BASE_URL = ('https://api-fxtrade.oanda.com'
                   if os.environ.get('OANDA_ENV', 'practice') == 'live'
