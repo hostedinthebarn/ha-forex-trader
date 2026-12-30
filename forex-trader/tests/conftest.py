@@ -26,6 +26,7 @@ os.environ.update({
     "LOG_DIR": tempfile.mkdtemp(prefix="forex-trader-tests-"),
 })
 sys.path[:0] = [str(ROOT / "trader"), str(ROOT / "backtester")]
+sys.path.append(str(ROOT))  # webapp.py; last, so it can't shadow the trader modules
 
 import config  # noqa: E402
 import logger  # noqa: E402

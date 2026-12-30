@@ -3,6 +3,11 @@
 Referenced from [[projects/forex/CLAUDE|CLAUDE.md]] (known bugs), [[projects/forex/docs/live_trading_log|live_trading_log.md]]
 (v1.6.9 bug), and [[projects/forex/ha-addon/README|ha-addon/README.md]].
 
+## v1.12.1 (2026-12-30)
+
+### Security
+- **`/api/account` no longer shows internal error text.** When the account request fails, the page gets "Account summary unavailable" and the detail goes to the add-on log only (code scanning alert #1, GEN-739).
+
 ## v1.12.0 (2026-12-28)
 
 ### Changed
