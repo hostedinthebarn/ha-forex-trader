@@ -1,4 +1,6 @@
 """The broker client: what goes on the wire, margin checks, retries and health."""
+from urllib.parse import urlparse
+
 import config
 import oanda_client as oa
 import pytest
@@ -82,7 +84,9 @@ def wire(monkeypatch):
     monkeypatch.setattr(oa.time, "sleep", lambda s: None)
 
     def fake_get(url, **kw):
-        assert url.startswith("https://api-fxpractice.oanda.com")
+        parsed = urlparse(url)
+        assert parsed.scheme == "https"
+        assert parsed.hostname == "api-fxpractice.oanda.com"
         assert kw["headers"]["Authorization"] == "Bearer test-token"
         item = script.pop(0)
         if isinstance(item, Exception):
