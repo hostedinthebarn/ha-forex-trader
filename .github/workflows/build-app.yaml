@@ -3,7 +3,7 @@ name: Build app
 # One add-on, one native runner per arch. Modelled on home-assistant/apps-example.
 #
 # Image naming: config.yaml keeps the per-arch template
-# ghcr.io/bulldoguk/{arch}-addon-<slug> (Gary, 2026-12-01: rename to a generic
+# ghcr.io/hostedinthebarn/{arch}-addon-<slug> (Gary, 2026-12-01: rename to a generic
 # multi-arch name later). prepare-multi-arch-matrix builds
 # <registry-prefix>/<arch>-<image-name>, so image-name is the template's last
 # path segment with the leading "{arch}-" removed. No multi-arch manifest is

@@ -1,9 +1,9 @@
 name: "Forex Trader"
-version: "1.11.3"
+version: "1.12.0"
 slug: "forex_trader"
 description: "Entertainment purposes only, not financial advice. Automated pivot mean-reversion trading — GBP/USD, EUR/USD, GBP/JPY, USD/CAD"
 url: "https://github.com/bulldoguk/ha-forex-trader"
-image: "ghcr.io/bulldoguk/{arch}-addon-forex_trader"
+image: "ghcr.io/hostedinthebarn/{arch}-addon-forex_trader"
 arch:
   - aarch64
   - amd64
@@ -15,6 +15,7 @@ panel_title: "Forex Trader"
 
 options:
   oanda_token: ""
+  oanda_token_file: "/share/forex/oanda_token"
   oanda_account_id: ""
   oanda_env: "practice"
   gmail_from: ""
@@ -38,6 +39,7 @@ options:
 
 schema:
   oanda_token: str
+  oanda_token_file: str
   oanda_account_id: str
   oanda_env: "list(practice|live)"
   gmail_from: str

@@ -2,6 +2,9 @@
 
 # ── Credentials from HA add-on options (SAME OANDA account as the MR bot) ──────
 export OANDA_API_TOKEN=$(bashio::config 'oanda_token')
+# Shared token file (one copy for both add-ons, ADR-0006). The oanda_token option
+# above is the fallback when the file is absent or empty.
+export OANDA_TOKEN_FILE=$(bashio::config 'oanda_token_file')
 export OANDA_ACCOUNT_ID=$(bashio::config 'oanda_account_id')
 export OANDA_ENV=$(bashio::config 'oanda_env')
 export GMAIL_FROM_EMAIL=$(bashio::config 'gmail_from')

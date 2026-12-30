@@ -26,7 +26,8 @@ Both add-ons run prebuilt multi-arch images (`amd64`, `aarch64`) published to GH
 
 | Option | Description |
 |---|---|
-| `oanda_token` | Your OANDA API token (from fxTrade → My Services → Manage API Access) |
+| `oanda_token` | Your OANDA API token (from fxTrade → My Services → Manage API Access). Fallback when the shared token file is missing or empty |
+| `oanda_token_file` | Shared token file read by both add-ons (default `/share/forex/oanda_token`). A rotation is one edit; see [`docs/token-rotation.md`](docs/token-rotation.md) |
 | `oanda_account_id` | Your v20 account ID (format: xxx-xxx-xxxxxxx-xxx) |
 | `oanda_env` | `practice` (demo) or `live` |
 | `gmail_from` | Gmail address to send notifications from |
@@ -56,7 +57,7 @@ Shares the OANDA, Gmail and MQTT options above, plus:
 | `check_offset_mins` | Minute past each hour to run the check (default 20), keeping it clear of Forex Trader's quarter-hour scans |
 | `dry_run` | Log signals without placing orders (default **true**) |
 
-Both bots can share one OANDA account and token. See [`forex-pairs/DEPLOY.md`](forex-pairs/DEPLOY.md) for setup.
+Both bots can share one OANDA account and token, kept in one file on `/share`. See [`forex-pairs/DEPLOY.md`](forex-pairs/DEPLOY.md) for setup.
 
 > **Note:** Gold (XAU/USD) remains disabled — backtesting showed negative
 > expectancy across all range buckets.
