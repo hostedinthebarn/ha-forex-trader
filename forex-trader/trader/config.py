@@ -124,6 +124,61 @@ INSTRUMENTS = {
     # },
 }
 
+# Per-instrument position size from the add-on options (<key>_UNITS, exported by
+# run.sh). The sizes above are the built-in defaults (ADR-0003). An option overrides
+# the built-in size only when it holds a usable number: unset, blank, "null" or 0
+# keep the built-in size. Anything else that is not a whole number of at least 2
+# units (leg 1 closes half, so 1 unit cannot be split) stops the add-on at startup
+# with a clear message, rather than trading a size nobody chose.
+# Until GEN-22, entrypoint.py patched INSTRUMENTS in place at startup; this is now
+# the only place that does it, so it is tested and entrypoint.py no longer touches
+# the config.
+MIN_UNITS = 2
+
+
+def parse_units_override(key: str, environ=None):
+    """The `<key>_UNITS` override as an int, or None when the built-in size stands."""
+    environ = os.environ if environ is None else environ
+    raw = environ.get(f'{key}_UNITS')
+    if raw is None:
+        return None
+    raw = str(raw).strip()
+    if raw == '' or raw.lower() in ('null', 'none'):
+        return None
+    try:
+        units = int(raw)
+    except ValueError:
+        raise ValueError(
+            f'{key}_UNITS={raw!r} is not a whole number of units. '
+            f'Fix the {key.lower()}_units add-on option.') from None
+    if units == 0:
+        return None
+    if units < MIN_UNITS:
+        raise ValueError(
+            f'{key}_UNITS={units} is below the minimum of {MIN_UNITS} units. '
+            f'Fix the {key.lower()}_units add-on option (0 keeps the built-in size).')
+    return units
+
+
+def apply_units_overrides(instruments: dict, environ=None) -> dict:
+    """Apply the `<key>_UNITS` overrides to `instruments` in place.
+
+    Returns {key: 'option' | 'built-in'}: where each effective size came from.
+    """
+    sources = {}
+    for key, cfg in instruments.items():
+        units = parse_units_override(key, environ)
+        if units is None:
+            sources[key] = 'built-in'
+            continue
+        cfg['units_total']   = units
+        cfg['units_partial'] = units // 2
+        sources[key] = 'option'
+    return sources
+
+
+UNITS_SOURCE = apply_units_overrides(INSTRUMENTS)
+
 # Per-instrument on/off from the add-on options (<key>_ENABLED, exported by run.sh).
 # Until v1.11.3 these options were exported but never read, so switching a pair off
 # did nothing. Off means "no NEW entries": a trade already open on that pair is still
@@ -163,6 +218,17 @@ MARGIN_RATE_FALLBACK = 0.05
 # headroom for the pairs bot on the shared account and avoids sitting at the
 # capacity ceiling where any adverse move blocks all further trading.
 MARGIN_SAFETY_FACTOR = float(os.environ.get('MARGIN_SAFETY_FACTOR', 1.25))
+
+# Startup sanity check on the sizes above (sizing.py). Peak margin is the largest
+# MAX_CONCURRENT_POSITIONS positions this bot can hold at once, plus the pairs bot's
+# share of the account, as a fraction of the balance. ADR-0003 sets the ceiling at
+# 82% (GBP_USD @8k + pairs @5k = $823 of $1,000). It only warns: the order-time
+# check_margin() above stays the authority on whether a trade opens.
+MARGIN_PEAK_CAP = float(os.environ.get('MARGIN_PEAK_CAP', 0.82))
+# The pairs bot is a separate add-on on the same account, so its margin is not known
+# here. ADR-0003 budgets one EUR_GBP position at 5,000 units, ~$288; its default is
+# now 2,600 units, so this is the cautious side.
+PAIRS_BOT_MARGIN_RESERVE_USD = float(os.environ.get('PAIRS_BOT_MARGIN_RESERVE_USD', 288))
 
 # ── Connection-health watchdog ────────────────────────────────────────────────
 # Alert (one email per hour, via notifier's per-context cooldown) once OANDA calls

@@ -34,14 +34,14 @@ Both add-ons run prebuilt multi-arch images (`amd64`, `aarch64`) published to GH
 | `gmail_app_password` | Gmail app password (16 characters, spaces optional) |
 | `notify_email` | Email address to receive notifications |
 | `mqtt_host` / `mqtt_port` / `mqtt_user` / `mqtt_password` | MQTT broker for publishing status to HA (default `core-mosquitto:1883`) |
-| `gbpusd_enabled` | Trade GBP/USD (default: true) |
+| `gbpusd_enabled` | Trade GBP/USD (default: true). Off means no new entries; an open trade is still managed to its close |
 | `eurusd_enabled` | Trade EUR/USD (default: true) |
 | `gbpjpy_enabled` | Trade GBP/JPY (default: true) |
 | `usdcad_enabled` | Trade USD/CAD (default: true) |
-| `gbpusd_units` | Position size in OANDA units (10000 = 0.1 lot) |
-| `eurusd_units` | Position size in OANDA units (10000 = 0.1 lot) |
-| `gbpjpy_units` | Position size in OANDA units (10000 = 0.1 lot) |
-| `usdcad_units` | Position size in OANDA units (10000 = 0.1 lot) |
+| `gbpusd_units` | Overrides the built-in position size (8,000 units, ADR-0003) when set; `0` keeps the built-in size. 10000 units = 0.1 lot |
+| `eurusd_units` | Overrides the built-in position size (10,000 units, ADR-0003) when set; `0` keeps the built-in size. 10000 units = 0.1 lot |
+| `gbpjpy_units` | Overrides the built-in position size (8,000 units, ADR-0003) when set; `0` keeps the built-in size. 10000 units = 0.1 lot |
+| `usdcad_units` | Overrides the built-in position size (10,000 units, ADR-0003) when set; `0` keeps the built-in size. 10000 units = 0.1 lot |
 | `max_concurrent_positions` | Cap on simultaneously open trades, to limit margin pressure (1–4, default 1) |
 | `margin_safety_factor` | Headroom required over the broker's margin requirement before a new order is placed (default 1.25) |
 | `max_hold_hours` | Time-stop: force-close any trade still open this long after fill (1–168, default 48) |

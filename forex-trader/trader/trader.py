@@ -30,6 +30,7 @@ import notifier
 import logger
 import state as _state
 import mqtt_publisher
+import sizing
 
 
 def _next_m15_close() -> datetime:
@@ -316,6 +317,19 @@ def run():
         print('  ERROR: Could not connect to OANDA.')
         notifier.error('startup', traceback.format_exc())
         sys.exit(1)
+
+    try:
+        sizing_lines = sizing.startup_report(acct, oanda_client.margin_required)
+    except Exception:
+        sizing_lines = ['Position sizes: report failed, see the next traceback']
+        logger.log_event('sizing_report_error', detail=traceback.format_exc())
+    for line in sizing_lines:
+        print(f'  {line}', flush=True)
+    logger.log_event('startup_sizing', lines=sizing_lines,
+                     units={k: c['units_total'] for k, c in config.INSTRUMENTS.items()},
+                     sources=config.UNITS_SOURCE)
+    if any(line.startswith('WARNING') for line in sizing_lines):
+        notifier.error('startup sizing', '\n'.join(sizing_lines))
 
     state = _state.load()
     for key, st in state.items():
