@@ -1,10 +1,6 @@
 """The dashboard API must not leak exception text to the client."""
-import pytest
-
-flask = pytest.importorskip("flask")
-
-import webapp  # noqa: E402
-import oanda_client  # noqa: E402
+import oanda_client
+import webapp
 
 
 def test_account_error_hides_detail(monkeypatch):
