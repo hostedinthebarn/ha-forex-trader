@@ -165,7 +165,7 @@ def test_instrument_enabled_reads_the_add_on_option(monkeypatch, value, expected
 
 def test_a_margin_warning_at_startup_is_logged_and_never_emailed(monkeypatch, capsys):
     mailed, logged = [], []
-    monkeypatch.setattr(trader.oanda_client, 'margin_required', lambda instrument, units: 500.0)
+    monkeypatch.setattr(trader.oanda_client, 'margin_required', lambda instrument, units: 600.0)
     monkeypatch.setattr(trader.notifier, 'error', lambda *a, **k: mailed.append(a))
     monkeypatch.setattr(trader.logger, 'log_event', lambda name, **k: logged.append((name, k)))
     trader.report_sizes({'balance': '962.16'})
