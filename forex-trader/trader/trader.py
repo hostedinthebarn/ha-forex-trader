@@ -30,6 +30,7 @@ import notifier
 import logger
 import state as _state
 import mqtt_publisher
+import sizing
 
 
 def _next_m15_close() -> datetime:
@@ -304,6 +305,21 @@ def _check_connection_health() -> None:
 
 # ── Main loop ─────────────────────────────────────────────────────────────────
 
+def report_sizes(acct: dict) -> None:
+    """Log every pair's size and the margin check at startup. A warning goes to the log only, never by e-mail:
+    a balance a little under $1,000 puts the normal sizes over the cap, so it would repeat at every start (GEN-22)."""
+    try:
+        lines = sizing.startup_report(acct, oanda_client.margin_required)
+    except Exception:
+        lines = ['Position sizes: report failed, see the next traceback']
+        logger.log_event('sizing_report_error', detail=traceback.format_exc())
+    for line in lines:
+        print(f'  {line}', flush=True)
+    logger.log_event('startup_sizing', lines=lines,
+                     units={k: c['units_total'] for k, c in config.INSTRUMENTS.items()},
+                     sources=config.UNITS_SOURCE)
+
+
 def run():
     print(f'[{datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}] '
           f'Trader daemon starting — instruments: {", ".join(config.INSTRUMENTS)}  '
@@ -316,6 +332,8 @@ def run():
         print('  ERROR: Could not connect to OANDA.')
         notifier.error('startup', traceback.format_exc())
         sys.exit(1)
+
+    report_sizes(acct)
 
     state = _state.load()
     for key, st in state.items():
