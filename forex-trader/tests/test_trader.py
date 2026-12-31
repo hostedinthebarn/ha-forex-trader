@@ -161,3 +161,14 @@ def test_instrument_enabled_reads_the_add_on_option(monkeypatch, value, expected
     else:
         monkeypatch.setenv("USDCAD_ENABLED", value)
     assert config.instrument_enabled("USDCAD") is expected
+
+
+def test_a_margin_warning_at_startup_is_logged_and_never_emailed(monkeypatch, capsys):
+    mailed, logged = [], []
+    monkeypatch.setattr(trader.oanda_client, 'margin_required', lambda instrument, units: 500.0)
+    monkeypatch.setattr(trader.notifier, 'error', lambda *a, **k: mailed.append(a))
+    monkeypatch.setattr(trader.logger, 'log_event', lambda name, **k: logged.append((name, k)))
+    trader.report_sizes({'balance': '962.16'})
+    assert 'WARNING: peak margin' in capsys.readouterr().out
+    assert [n for n, _ in logged] == ['startup_sizing'] and any(l.startswith('WARNING') for l in logged[0][1]['lines'])
+    assert mailed == []

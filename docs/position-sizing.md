@@ -23,7 +23,7 @@ At startup the daemon logs each pair's effective size and where it came from, th
 - peak = the `max_concurrent_positions` dearest enabled positions + `PAIRS_BOT_MARGIN_RESERVE_USD` (default 288, ADR 0003's EUR/GBP position at 5,000 units)
 - cap = `MARGIN_PEAK_CAP` (default 0.82, ADR 0003)
 
-Above the cap it logs a `WARNING` and sends an error e-mail. It never refuses to start. The order-time `check_margin` (`margin_safety_factor`) is still what decides whether a trade opens.
+Above the cap it logs a `WARNING`; it doesn't send an e-mail. It never refuses to start. The order-time `check_margin` (`margin_safety_factor`) is still what decides whether a trade opens.
 
 ## Phase 2 (ADR 0004, proportional sizing)
 
